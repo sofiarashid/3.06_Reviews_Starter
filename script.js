@@ -57,37 +57,43 @@ async function loadReviews() {
 function showReviews(reviews) {
   if(reviews.length === 0) {
     summary.textContent = ""
-    reviewsBox.innerHTML = "<p> No reviews yet, please leave us one!</p>"
+    reviewsBox.innerHTML = "<p>No reviews yet, please leave us one!</p>"
     return
   }
+
+  //average rating
+  let total = 0
+  reviews.forEach(function (review) {
+    total = total + review.rating
+  })
+
+  const average = ( total / reviews.length).toFixed(1)
+  summary.textContent = average + "out of 5 || " + "Out of " + reviews.length + "reviews"
+
+  //review cards
+  let html = ""
+  reviews.forEach(function (review) {
+    html +=`
+      <article class = "review">
+      <h3>${clean(review.name)}</h3>
+      <span>
+      <span class="stars" aria-label="${review.rating} of 5 stars">
+        ${stars(review.rating)}
+      </span>
+      <p> ${clean(review.comment)}</p>
+      <p class="date"> ${clean(review.date)} </p>
+      </article>
+    `
+  });
+  reviewsBox.innerHTML = html
 }
-//average rating
-let total = 0
-reviews.forEach(function (review) {
-  total = total + review.rating
-})
-
-const average = ( total / reviews.length).toFixed(1)
-summary.textContent = average + "out of 5 || " + "Out of " + reviews.length + "reviews"
-
-//review cards
-let html = ""
-reviews.forEach(function (review) {
-  html +=`
-    <article class = "review">
-    <h3>${clean(review.name)}</h3>
-    <span>
-    <span class="stars" aria-label="${review.rating} of 5 stars">
-      ${stars(review.rating)}
-    </span>
-    <p> ${clean(review.comment)}</p>
-    <p class="date"> ${clean(review.date)} </p>
-    </article>
-  `
-});
-reviewsBox.innerHtml = html
+async function startReviews() {
+  reviewsBox.innerHTML = "Loading comments..."
+  try {
+    const reviews = await loadReviews() 
+    showReview(reviews)
+  }
 }
-
 
 // ---------------------------------------------------------------
 // STEP 3: POST one new review
